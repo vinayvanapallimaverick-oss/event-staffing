@@ -72,7 +72,7 @@ const routes = [
   {
     path: '/careers',
     label: 'Careers',
-    title: 'Join the temporary event staffing network',
+    title: 'Join the Elite Staffing Network',
     description:
       'Browse current event staffing openings, filter by category and location, and apply with your profile and resume.',
   },
@@ -88,26 +88,16 @@ const routes = [
     label: 'About',
     title: 'Reliable staffing partner for successful events',
     description:
-      'Learn about the story, mission, operating model, achievements, and delivery team behind the temporary event staffing brand.',
+      'Learn about the story, mission, operating model, achievements, and delivery team behind Elite Staffing Network.',
   },
   {
     path: '/contact',
     label: 'Contact',
-    title: 'Contact the temporary event staffing team',
+    title: 'Contact Elite Staffing Network',
     description:
       'Get in touch for temporary staffing support, callback requests, partnership inquiries, and event workforce planning.',
   },
 ] as const
-
-const audienceSegments = [
-  'Corporate companies',
-  'Event organizers',
-  'Hotels & resorts',
-  'Startups',
-  'Colleges',
-  'Government event organizers',
-  'Staffing partners',
-]
 
 const heroStats = [
   { value: 2500, suffix: '+', label: 'Staff deployed for live events and hospitality operations' },
@@ -789,7 +779,7 @@ function SeoManager() {
 
     const activeRoute = routes.find((route) => route.path === location.pathname) ?? routes[0]
 
-    document.title = `${activeRoute.title} | TempEvent Staffing`
+    document.title = `${activeRoute.title} | Elite Staffing Network`
 
     const descriptionTag = document.querySelector('meta[name="description"]')
     if (descriptionTag) {
@@ -1013,278 +1003,403 @@ function HomePage() {
   const aboutVisual = visualStoryboards[1]
   const coverageVisual = visualStoryboards[2]
 
+  const roleCatalog = [
+    { name: 'Event Hostess', desc: 'Registration, guest welcome, VIP escort.', tag: 'Hospitality', image: heroVisual.image },
+    { name: 'F&B Service', desc: 'Banquet captains, stewards, bartenders.', tag: 'Hospitality', image: aboutVisual.image },
+    { name: 'Brand Ambassador', desc: 'Sampling, demos, lead capture.', tag: 'Activation', image: coverageVisual.image },
+    { name: 'Floor Supervisor', desc: 'Zone leads, briefing, attendance control.', tag: 'Operations', image: heroVisual.image },
+    { name: 'AV / Technical Crew', desc: 'Setup, run-of-show, breakdown.', tag: 'Technical', image: coverageVisual.image },
+    { name: 'Security & Bouncers', desc: 'Access, crowd flow, VIP cordon.', tag: 'Security', image: aboutVisual.image },
+  ]
+
+  const cities = ['Mumbai', 'Delhi NCR', 'Bengaluru', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Goa', 'Chandigarh', 'Lucknow']
+
   return (
     <>
-      <section className="section-shell grid gap-10 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <motion.div {...revealUp} className="space-y-8">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(79,140,255,0.18)] bg-white/80 px-4 py-2 text-sm font-semibold tracking-[0.18em] text-[var(--color-azure-soft)] uppercase backdrop-blur-md">
-            Premium temporary event staffing solutions
-          </span>
-          <div className="space-y-4">
-            <h1 className="max-w-4xl font-display text-5xl font-semibold tracking-[-0.05em] text-[var(--color-navy-deep)] sm:text-6xl lg:text-7xl">
-              Professional Temporary Staffing for Every Event
+      {/* ===== HERO ===== */}
+      <section className="section-shell pt-10 pb-16 sm:pt-14">
+        <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <motion.div {...revealUp} className="space-y-7">
+            <span className="tag-coral">Elite Staffing Network · India</span>
+            <h1 className="h-display text-5xl sm:text-6xl lg:text-7xl">
+              Trained event staff,<br />
+              <em>on the floor,</em> when it matters.
             </h1>
-            <p className="max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
-              We provide trained, reliable, and professional temporary staff for corporate events, conferences, exhibitions, weddings, hospitality events, brand promotions, concerts, and large-scale gatherings.
+            <p className="max-w-xl text-base leading-7 text-[var(--ink-mute)] sm:text-lg">
+              Hostesses, F&amp;B crew, brand ambassadors, AV technicians, supervisors and security — vetted, uniformed, and briefed for your event. Deploy in 24–48 hours across India.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <Link className="primary-cta" to="/hire-staff">
-              Hire Staff Now
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link className="secondary-cta" to="/hire-staff">
-              Request Staffing
-            </Link>
-            <Link className="secondary-cta" to="/careers">
-              Become a Partner
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {audienceSegments.map((item) => (
-              <span key={item} className="pill-chip">
-                {item}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.div {...revealUp} className="surface-panel overflow-hidden p-5 sm:p-6">
-          <div className="illustration-shell illustration-shell--photo p-3 sm:p-4">
-            <img
-              src={heroVisual.image}
-              alt={heroVisual.alt}
-              className="illustration-image illustration-image--hero h-[23rem] object-cover sm:h-[27rem]"
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-white/82 via-white/24 to-transparent" />
-            <div className="illustration-note absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6">
-              <div className="flex items-center justify-between gap-4">
-                <p className="section-kicker">Live staffing command desk</p>
-                <span className="rounded-full border border-[rgba(79,140,255,0.18)] bg-[rgba(255,255,255,0.78)] px-3 py-1 text-xs font-semibold tracking-[0.18em] text-[var(--color-azure-soft)] uppercase">
-                  24/7 response
-                </span>
+            <div className="flex flex-wrap gap-3">
+              <Link className="primary-cta" to="/hire-staff">
+                Hire staff now <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link className="secondary-cta" to="/careers">
+                Apply as staff
+              </Link>
+            </div>
+            <div className="flex items-center gap-4 pt-2 text-sm text-[var(--ink-mute)]">
+              <div className="flex -space-x-2">
+                {['A','B','C','D'].map((c) => (
+                  <span key={c} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--paper-warm)] bg-[var(--ink)] text-xs font-semibold text-white">{c}</span>
+                ))}
               </div>
-              <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)] sm:text-3xl">
-                Scale event teams fast without compromising guest experience.
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600 sm:text-[0.95rem]">
-                {heroVisual.description}
-              </p>
+              <span>Trusted by 200+ venues, brands & organizers</span>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="surface-card p-5">
-              <p className="text-xs font-semibold tracking-[0.18em] text-slate-400 uppercase">Coverage</p>
-              <p className="mt-2 text-sm leading-7 text-slate-600">Corporate events, hospitality programs, activations, concerts, exhibitions, and public gatherings.</p>
-            </div>
-            <div className="surface-card p-5">
-              <p className="text-xs font-semibold tracking-[0.18em] text-slate-400 uppercase">Support model</p>
-              <p className="mt-2 text-sm leading-7 text-slate-600">Brief intake, staffing consultation, deployment, on-ground support, and post-event reporting.</p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {heroStats.map((stat) => (
-              <div key={stat.label} className="surface-card p-5">
-                <p className="font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)]">
-                  <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-                </p>
-                <p className="mt-2 text-sm leading-7 text-slate-600">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </section>
-
-      <section className="section-shell pb-18">
-        <div className="logo-marquee rounded-[1.8rem] border border-[rgba(79,140,255,0.12)] bg-white/68 px-4 py-5 backdrop-blur-sm sm:px-6">
-          <div className="logo-track">
-            {[...clientLogos, ...clientLogos].map((logo, index) => (
-              <span key={`${logo}-${index}`} className="logo-pill">
-                {logo}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section-shell py-8">
-        <SectionHeading
-          eyebrow="Operations In Focus"
-          title="Detailed visual proof of how the staffing experience is delivered"
-          description="The strongest brand signal for this category is visible execution, so the landing page now shows the operating environment clients are actually buying."
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.08fr_0.92fr]">
-          <motion.article {...revealUp} className="surface-panel overflow-hidden p-4 sm:p-5">
-            <div className="illustration-shell illustration-shell--photo p-3">
+          <motion.div {...revealUp} className="relative">
+            <div className="relative overflow-hidden rounded-2xl bg-[var(--ink)]">
               <img
-                src={aboutVisual.image}
-                alt={aboutVisual.alt}
-                className="illustration-image illustration-image--glide h-[21rem] object-cover sm:h-[25rem]"
-                loading="lazy"
+                src={heroVisual.image}
+                alt={heroVisual.alt}
+                className="block h-[28rem] w-full object-cover object-[52%_38%] sm:h-[34rem]"
               />
+              <div className="absolute right-5 top-5 flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--ink)]">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" />
+                Live · 24/7 desk
+              </div>
+              <div className="absolute bottom-5 left-5 right-5 rounded-xl bg-white p-4 shadow-lg sm:max-w-sm">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent)]">Brief intake</p>
+                <p className="mt-1 text-sm font-semibold text-[var(--ink)]">From request to deployed team in 24 hrs.</p>
+              </div>
             </div>
-            <div className="mt-5 px-2 pb-2">
-              <p className="section-kicker">{aboutVisual.title}</p>
-              <h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)]">
-                Hospitality teams briefed for premium arrival moments.
-              </h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                {aboutVisual.description}
-              </p>
-            </div>
-          </motion.article>
-
-          <div className="grid gap-6">
-            <motion.article {...revealUp} className="surface-card overflow-hidden p-4 sm:p-5">
-              <div className="illustration-shell illustration-shell--photo p-3">
-                <img
-                  src={coverageVisual.image}
-                  alt={coverageVisual.alt}
-                  className="illustration-image illustration-image--drift h-[14rem] object-cover sm:h-[16rem]"
-                  loading="lazy"
-                />
-              </div>
-              <div className="mt-5 px-2 pb-2">
-                <p className="section-kicker">{coverageVisual.title}</p>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{coverageVisual.description}</p>
-              </div>
-            </motion.article>
-
-            <motion.article {...revealUp} className="surface-card p-6 sm:p-7">
-              <p className="section-kicker">Professional finish</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">
-                Less template-like, more operator-grade.
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600">
-                Stronger imagery, clearer depth, and richer panels make the site feel closer to a serious staffing brand than a text-first brochure.
-              </p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-[1.3rem] border border-[rgba(79,140,255,0.14)] bg-[rgba(79,140,255,0.06)] px-4 py-3 text-sm font-semibold text-[var(--color-navy)]">
-                  Venue-ready visuals
-                </div>
-                <div className="rounded-[1.3rem] border border-[rgba(79,140,255,0.14)] bg-[rgba(242,184,75,0.1)] px-4 py-3 text-sm font-semibold text-[var(--color-navy)]">
-                  Premium service cues
-                </div>
-              </div>
-            </motion.article>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-shell py-6">
-        <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-          <SectionHeading
-            eyebrow="About Us"
-            title="Reliable Staffing Partner for Successful Events"
-            description="We specialize in providing temporary staffing solutions for all kinds of events and business requirements. Our goal is to help event organizers, companies, hotels, and brands manage events smoothly with highly trained and experienced professionals."
-          />
-
-          <motion.div {...revealUp} className="surface-panel p-6 sm:p-8">
-            <div className="illustration-shell illustration-shell--photo mb-6 p-3 sm:p-4">
-              <img
-                src={aboutVisual.image}
-                alt={aboutVisual.alt}
-                className="illustration-image illustration-image--glide h-[15rem] object-cover sm:h-[18rem]"
-                loading="lazy"
-              />
-            </div>
-            <div className="space-y-5 text-base leading-8 text-slate-600">
-              <p>
-                From front desk management to hospitality, promotions, technical support, and event operations, we deliver skilled manpower tailored to your event needs.
-              </p>
-              <p>
-                Whether it is a one-day corporate seminar or a large multi-day exhibition, our staffing solutions are flexible, scalable, and cost-effective.
-              </p>
-            </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="surface-card p-5">
-                <p className="text-xs font-semibold tracking-[0.18em] text-slate-400 uppercase">Premium control</p>
-                <p className="mt-2 text-sm leading-7 text-slate-600">Structured supervisors, attendance coordination, and event-ready briefing standards.</p>
-              </div>
-              <div className="surface-card p-5">
-                <p className="text-xs font-semibold tracking-[0.18em] text-slate-400 uppercase">Flexible scale</p>
-                <p className="mt-2 text-sm leading-7 text-slate-600">From intimate seminars to city-wide exhibitions, the workforce scales with your requirement.</p>
-              </div>
+            <div className="absolute -bottom-6 -left-6 hidden h-28 w-28 items-center justify-center rounded-full bg-[var(--accent)] text-center font-display text-sm font-semibold leading-tight text-white sm:flex">
+              200+<br />venues<br />covered
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="section-shell py-20">
-        <SectionHeading
-          eyebrow="Our Services"
-          title="Specialized staffing lines for every part of event delivery"
-          description="The service mix covers guest-facing roles, hospitality operations, technical crews, promotional activations, logistics, and short-term workforce needs."
-          centered
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {serviceCatalog.map((service) => (
-            <ServiceCard key={service.title} service={service} compact />
+      {/* ===== STAT STRIP ===== */}
+      <section className="section-shell pb-16">
+        <div className="stat-strip">
+          {heroStats.map((stat) => (
+            <div key={stat.label}>
+              <p className="num">
+                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+              </p>
+              <p className="lbl">{stat.label}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="section-shell pb-20">
-        <motion.div {...revealUp} className="surface-panel p-6 sm:p-8 lg:p-10">
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
-              <SectionHeading
-                eyebrow="Types of Events We Support"
-                title="A staffing network prepared for every live event category"
-                description="Support is available across corporate, hospitality, entertainment, academic, and public-event formats with the right role mix for each requirement."
-              />
-              <div className="mt-8 flex flex-wrap gap-3">
-                {eventSupport.map((item) => (
-                  <span key={item} className="pill-chip">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
+      {/* ===== CLIENT LOGOS MARQUEE ===== */}
+      <section className="pb-16">
+        <div className="section-shell">
+          <p className="mb-5 text-center text-xs font-bold uppercase tracking-[0.28em] text-[var(--ink-mute)]">
+            Trusted by event teams at
+          </p>
+        </div>
+        <div className="logo-marquee">
+          <div className="logo-track">
+            {[...clientLogos, ...clientLogos].map((logo, index) => (
+              <span key={`${logo}-${index}`} className="logo-pill">{logo}</span>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* ===== ROLES WE DEPLOY ===== */}
+      <section className="section-shell py-20">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="section-kicker">Roles we deploy</p>
+            <h2 className="h-display mt-4 text-4xl sm:text-5xl">Every role <em>your event needs</em> — uniformed and briefed.</h2>
+          </div>
+          <Link to="/services" className="text-sm font-semibold text-[var(--ink)] underline decoration-[var(--accent)] decoration-2 underline-offset-4">
+            See full service list →
+          </Link>
+        </div>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {roleCatalog.map((role) => (
+            <motion.article key={role.name} {...revealUp} className="role-card">
+              <div className="role-card__photo">
+                <img src={role.image} alt={role.name} loading="lazy" />
+              </div>
+              <div className="p-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-xl font-semibold text-[var(--ink)]">{role.name}</h3>
+                  <span className="text-[0.65rem] font-bold uppercase tracking-[0.18em] text-[var(--ink-mute)]">{role.tag}</span>
+                </div>
+                <p className="mt-2 text-sm leading-6 text-[var(--ink-mute)]">{role.desc}</p>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== EDITORIAL: ABOUT ===== */}
+      <section className="section-shell py-20">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-center">
+          <motion.div {...revealUp} className="relative">
+            <div className="overflow-hidden rounded-2xl">
+              <img src={aboutVisual.image} alt={aboutVisual.alt} className="block h-[26rem] w-full object-cover sm:h-[32rem]" loading="lazy" />
+            </div>
+            <div className="absolute -bottom-6 right-6 max-w-xs rounded-xl border border-[var(--line)] bg-white p-5 shadow-xl sm:right-10">
+              <div className="flex items-center gap-2 text-[var(--accent)]">
+                <ShieldCheck className="h-5 w-5" />
+                <span className="text-xs font-bold uppercase tracking-[0.18em]">Vetted &amp; insured</span>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
+                Background-checked, ID-verified, and trained in event etiquette before deployment.
+              </p>
+            </div>
+          </motion.div>
+
+          <motion.div {...revealUp}>
+            <p className="section-kicker">About the agency</p>
+            <h2 className="h-display mt-4 text-4xl sm:text-5xl">
+              We staff the events <em>that don't get a second take.</em>
+            </h2>
+            <p className="mt-5 text-base leading-7 text-[var(--ink-mute)]">
+              From a quick boardroom breakfast to a 20,000-footfall expo, we hire, train, uniform and supervise the temporary workforce that makes your event run on time and on brand.
+            </p>
+            <dl className="mt-8 grid gap-6 sm:grid-cols-2">
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--ink-mute)]">Founded</dt>
+                <dd className="mt-1 h-display text-3xl">2017</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--ink-mute)]">Active talent pool</dt>
+                <dd className="mt-1 h-display text-3xl">8,400+</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--ink-mute)]">Average response</dt>
+                <dd className="mt-1 h-display text-3xl">&lt; 2 hrs</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--ink-mute)]">Cities live</dt>
+                <dd className="mt-1 h-display text-3xl">12</dd>
+              </div>
+            </dl>
+            <div className="mt-8">
+              <Link to="/about" className="secondary-cta">Read our story</Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ===== HOW IT WORKS ===== */}
+      <section className="section-shell py-20">
+        <div className="max-w-2xl">
+          <p className="section-kicker">How it works</p>
+          <h2 className="h-display mt-4 text-4xl sm:text-5xl">From brief to <em>boots on the floor</em> in four moves.</h2>
+        </div>
+        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {howItWorks.map((step, index) => (
+            <motion.div key={step.title} {...revealUp}>
+              <span className="step-num">0{index + 1}</span>
+              <div className="mt-3 h-px w-12 bg-[var(--ink)]" />
+              <h3 className="mt-4 h-display text-xl">{step.title.replace(/^Step \d+ - /, '')}</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--ink-mute)]">{step.description}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== EVENT TYPES + COVERAGE PHOTO ===== */}
+      <section className="section-shell py-20">
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div>
+            <p className="section-kicker">Event formats we cover</p>
+            <h2 className="h-display mt-4 text-4xl sm:text-5xl">Any format, any scale, any city.</h2>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {eventSupport.map((item) => (
+                <span key={item} className="pill-chip">{item}</span>
+              ))}
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-2xl">
+            <img src={coverageVisual.image} alt={coverageVisual.alt} className="block h-[24rem] w-full object-cover object-[56%_50%] sm:h-[30rem]" loading="lazy" />
+            <div className="absolute left-5 top-5 rounded-lg bg-white/95 px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink)]">
+              Live activation
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CREDENTIALS / COMPLIANCE ===== */}
+      <section className="section-shell pb-20">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-8 sm:p-10">
+          <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
-              <div className="illustration-shell illustration-shell--photo p-3 sm:p-4">
-                <img
-                  src={coverageVisual.image}
-                  alt={coverageVisual.alt}
-                  className="illustration-image illustration-image--drift h-[20rem] object-cover sm:h-[24rem]"
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/70 via-white/20 to-transparent" />
-                <div className="illustration-note absolute left-5 top-5 max-w-[14rem] sm:left-6 sm:top-6">
-                  <p className="section-kicker">Multi-city response</p>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">
-                    One network coordinating venues, supervisors, transport windows, and reporting across event formats.
-                  </p>
+              <p className="section-kicker">Compliant &amp; insured</p>
+              <h3 className="h-display mt-3 text-2xl sm:text-3xl">Every deployment, fully documented.</h3>
+              <p className="mt-3 text-sm leading-6 text-[var(--ink-mute)]">
+                We operate as a registered staffing provider with statutory compliance, payroll cover and event insurance built in.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {[
+                'GST Registered',
+                'ESIC & PF Covered',
+                'PSARA Aligned',
+                'POSH Compliant',
+                'Public Liability Insured',
+                'Aadhaar Verified Staff',
+              ].map((badge) => (
+                <span key={badge} className="cred-badge">
+                  <BadgeCheck className="h-4 w-4" />
+                  {badge}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CITY COVERAGE ===== */}
+      <section className="section-shell pb-20">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+          <div>
+            <p className="section-kicker">Cities we cover</p>
+            <h2 className="h-display mt-4 text-4xl sm:text-5xl">12 cities. <em>One playbook.</em></h2>
+            <p className="mt-4 text-sm leading-6 text-[var(--ink-mute)]">
+              Regional supervisors, local talent pools, and standardised briefing across every city we operate in.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {cities.map((c) => (
+              <span key={c} className="city-pill">{c}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== WHY US ===== */}
+      <section className="bg-[var(--ink)] py-20 text-white">
+        <div className="section-shell">
+          <div className="max-w-2xl">
+            <p className="section-kicker" style={{ color: 'rgba(255,255,255,0.7)' }}>Why teams pick us</p>
+            <h2 className="h-display mt-4 text-4xl text-white sm:text-5xl">Built to be <em style={{ color: 'var(--accent)' }}>boring under pressure.</em></h2>
+          </div>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {whyChooseUs.map((item) => {
+              const Icon = item.icon
+              return (
+                <div key={item.title} className="bg-[var(--ink)] p-7">
+                  <Icon className="h-6 w-6 text-[var(--accent)]" />
+                  <h3 className="mt-5 h-display text-xl text-white">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/65">{item.description}</p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+
+      <section className="section-shell py-20">
+        <div className="max-w-2xl">
+          <p className="section-kicker">Industries we serve</p>
+          <h2 className="h-display mt-4 text-4xl sm:text-5xl">A workforce tuned to <em>your sector.</em></h2>
+        </div>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
+          {industriesServed.map((item) => {
+            const Icon = item.icon
+            return (
+              <div key={item.label} className="flex items-start gap-4 bg-[var(--paper)] p-6 transition hover:bg-[var(--paper-warm)]">
+                <Icon className="mt-1 h-5 w-5 shrink-0 text-[var(--accent)]" />
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-[var(--ink)]">{item.label}</h3>
+                  <p className="mt-1 text-sm leading-6 text-[var(--ink-mute)]">Event-ready staffing tuned to the operating pace and service standards of this sector.</p>
                 </div>
               </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* ===== TESTIMONIALS ===== */}
+      <section className="section-shell pb-20">
+        <div className="max-w-2xl">
+          <p className="section-kicker">What clients say</p>
+          <h2 className="h-display mt-4 text-4xl sm:text-5xl">Reviewed by the people who <em>run the floor.</em></h2>
+        </div>
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {testimonials.map((item) => (
+            <motion.blockquote key={item.quote} {...revealUp} className="surface-card flex h-full flex-col p-7">
+              <div className="flex gap-1 text-[var(--accent)]">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <Star key={index} className="h-4 w-4 fill-current" />
+                ))}
+              </div>
+              <p className="h-display mt-5 text-xl text-[var(--ink)]">“{item.quote}”</p>
+              <footer className="mt-6 flex items-center gap-3 border-t border-[var(--line)] pt-4 text-sm">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--paper-cool)] font-display text-base font-semibold text-[var(--ink)]">
+                  {item.role.split(' ').map((w) => w[0]).slice(0, 2).join('')}
+                </span>
+                <span className="font-medium text-[var(--ink-soft)]">{item.role}</span>
+              </footer>
+            </motion.blockquote>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== PARTNER CTA ===== */}
+      <section className="section-shell pb-20">
+        <motion.div {...revealUp} className="dark-panel overflow-hidden p-8 sm:p-10 lg:p-14">
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+            <div>
+              <p className="section-kicker" style={{ color: 'rgba(255,255,255,0.7)' }}>Join the network</p>
+              <h2 className="h-display mt-4 text-4xl text-white sm:text-5xl">
+                Work the best events <em style={{ color: 'var(--accent)' }}>in your city.</em>
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-7 text-white/70">
+                We hire trained event coordinators, hospitality professionals, brand promoters, technical crew, security and freelance event talent across India.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link className="primary-cta" to="/careers">Apply as staff <ArrowRight className="h-4 w-4" /></Link>
+                <Link className="secondary-cta" style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'white' }} to="/portal">Partner portal</Link>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {partnershipRoles.map((role) => (
+                <span key={role} className="rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-sm text-white/80">
+                  {role}
+                </span>
+              ))}
             </div>
           </div>
         </motion.div>
       </section>
 
-      <section className="bg-[var(--color-navy-deep)] py-20 text-white">
-        <div className="section-shell">
-          <SectionHeading
-            eyebrow="Why Choose Us"
-            title="The staffing model is built for reliability, speed, and service quality"
-            description="Every deployment is designed to reduce operational gaps, protect guest experience, and give organizers confidence under event-day pressure."
-            inverted
-            centered
-          />
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {whyChooseUs.map((item) => {
-              const Icon = item.icon
-
+      {/* ===== FAQ ===== */}
+      <section className="section-shell pb-20">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <p className="section-kicker">FAQ</p>
+            <h2 className="h-display mt-4 text-4xl sm:text-5xl">Questions, <em>answered.</em></h2>
+            <p className="mt-5 max-w-md text-sm leading-7 text-[var(--ink-mute)]">
+              Common questions about turnaround, role mix, deployment, and partner support.
+            </p>
+          </div>
+          <div className="space-y-2">
+            {faqs.map((item, index) => {
+              const isOpen = activeFaq === index
               return (
-                <motion.div key={item.title} {...revealUp} className="rounded-[1.8rem] border border-white/10 bg-white/5 p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-[1.1rem] bg-white/8 text-[var(--color-gold-soft)]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-5 font-display text-2xl font-semibold tracking-[-0.03em]">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-white/72">{item.description}</p>
+                <motion.div key={item.question} {...revealUp} className="border-b border-[var(--line)]">
+                  <button
+                    type="button"
+                    onClick={() => setActiveFaq(isOpen ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                  >
+                    <span className="h-display text-xl">{item.question}</span>
+                    <ChevronDown className={`h-5 w-5 shrink-0 text-[var(--ink)] transition ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen ? (
+                      <motion.div
+                        key="content"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: easing }}
+                      >
+                        <div className="pb-6 text-sm leading-7 text-[var(--ink-mute)]">{item.answer}</div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </motion.div>
               )
             })}
@@ -1292,178 +1407,29 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="section-shell py-20">
-        <SectionHeading
-          eyebrow="How It Works"
-          title="A clear four-step journey from request to event execution"
-          description="The process is intentionally simple so staffing briefs move quickly, with clear consultation and controlled deployment from the start."
-          centered
-        />
-        <div className="mt-12 grid gap-6 lg:grid-cols-4">
-          {howItWorks.map((step, index) => (
-            <motion.div key={step.title} {...revealUp} className="surface-card p-6 sm:p-7">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--color-electric),var(--color-electric-soft))] text-sm font-semibold text-white">
-                0{index + 1}
-              </span>
-              <h3 className="mt-6 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">{step.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600">{step.description}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell pb-20">
-        <SectionHeading
-          eyebrow="Industries We Serve"
-          title="Trusted across corporate, hospitality, startup, institutional, and public-sector event ecosystems"
-          description="The workforce model is flexible enough for premium venues, brand activations, educational campuses, entertainment formats, and enterprise-led experiences."
-          centered
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {industriesServed.map((item) => {
-            const Icon = item.icon
-
-            return (
-              <motion.div key={item.label} {...revealUp} className="surface-card flex items-start gap-4 p-6">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.1rem] bg-[linear-gradient(135deg,rgba(79,140,255,0.16),rgba(253,226,167,0.3))] text-[var(--color-navy-deep)]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="font-display text-xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">{item.label}</h3>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">Event-ready staffing for this industry segment with scalable manpower and structured supervision.</p>
-                </div>
-              </motion.div>
-            )
-          })}
-        </div>
-      </section>
-
-      <section className="section-shell pb-20">
-        <SectionHeading
-          eyebrow="Client Testimonials"
-          title="Professional, responsive, and dependable under event-day pressure"
-          description="The strongest proof of service quality comes from organizers who needed reliable delivery when timing, guest experience, and operations mattered most."
-          centered
-        />
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {testimonials.map((item) => (
-            <motion.blockquote key={item.quote} {...revealUp} className="surface-card flex h-full flex-col p-6 sm:p-7">
-              <div className="flex gap-1 text-[var(--color-gold)]">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Star key={index} className="h-4 w-4 fill-current" />
-                ))}
-              </div>
-              <p className="mt-5 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">“{item.quote}”</p>
-              <footer className="mt-6 text-sm font-medium text-slate-500">{item.role}</footer>
-            </motion.blockquote>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell pb-20">
-        <motion.div {...revealUp} className="dark-panel overflow-hidden p-6 sm:p-8 lg:p-10">
-          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      {/* ===== FINAL CTA ===== */}
+      <section className="section-shell pb-24">
+        <motion.div {...revealUp} className="relative overflow-hidden rounded-2xl bg-[var(--accent)] p-10 text-white sm:p-14">
+          <div className="relative z-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="section-kicker text-[var(--color-gold-soft)]">Become a Staffing Partner</p>
-              <h2 className="mt-4 max-w-3xl font-display text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
-                Join our growing network of staffing professionals and vendors.
+              <p className="text-xs font-bold tracking-[0.28em] text-white/80 uppercase">Hire event staff</p>
+              <h2 className="h-display mt-4 text-4xl text-white sm:text-5xl" style={{ lineHeight: 1.05 }}>
+                Your next event is closer than you think.
               </h2>
-              <p className="mt-4 max-w-2xl text-base leading-8 text-white/72">
-                Opportunities are open for event coordinators, hospitality professionals, promoters, technical staff, security teams, and freelance event talent.
+              <p className="mt-4 max-w-xl text-base leading-7 text-white/85">
+                Share your brief — we’ll come back with a staffing plan, role mix, and indicative quote within 24 hours.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 lg:max-w-md lg:justify-end">
-              {partnershipRoles.map((role) => (
-                <span key={role} className="rounded-full border border-white/12 bg-white/8 px-4 py-2 text-sm text-white/78">
-                  {role}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Link className="primary-cta" to="/careers">
-              Become a Partner
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link className="secondary-cta border-white/20 bg-white/10 text-white hover:bg-white/14" to="/portal">
-              Explore Partner Portal
-            </Link>
-          </div>
-        </motion.div>
-      </section>
-
-      <section className="section-shell pb-20">
-        <SectionHeading
-          eyebrow="FAQ"
-          title="Answers to the questions event teams ask before staffing goes live"
-          description="This covers common questions about turnaround time, event types, staffing combinations, and partner support."
-          centered
-        />
-        <div className="mx-auto mt-10 max-w-4xl space-y-4">
-          {faqs.map((item, index) => {
-            const isOpen = activeFaq === index
-
-            return (
-              <motion.div key={item.question} {...revealUp} className="surface-card overflow-hidden p-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveFaq(isOpen ? null : index)}
-                  className="flex w-full items-center justify-between gap-4 rounded-[1.4rem] px-4 py-4 text-left sm:px-5"
-                >
-                  <span className="font-display text-xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">{item.question}</span>
-                  <ChevronDown className={`h-5 w-5 shrink-0 text-[var(--color-navy-deep)] transition ${isOpen ? 'rotate-180' : ''}`} />
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen ? (
-                    <motion.div
-                      key="content"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: easing }}
-                    >
-                      <div className="px-4 pb-5 pt-1 text-sm leading-7 text-slate-600 sm:px-5">{item.answer}</div>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-              </motion.div>
-            )
-          })}
-        </div>
-      </section>
-
-      <section className="section-shell pb-24">
-        <div className="grid gap-6 lg:grid-cols-[1fr_0.95fr] lg:items-start">
-          <motion.div {...revealUp} className="surface-panel p-6 sm:p-8">
-            <p className="section-kicker">Contact Us</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)] sm:text-4xl">
-              Need temporary staffing for your upcoming event?
-            </h2>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-slate-600">
-              Our team is ready to provide professional staffing solutions for events of all sizes.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link className="primary-cta" to="/contact">
-                Hire Professional Event Staff Today
-                <ArrowRight className="h-4 w-4" />
+            <div className="flex flex-wrap gap-3">
+              <Link className="primary-cta" style={{ background: 'white', color: 'var(--ink)', borderColor: 'white' }} to="/hire-staff">
+                Share your brief <ArrowRight className="h-4 w-4" />
               </Link>
-              <a
-                className="secondary-cta"
-                href="https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support"
-                target="_blank"
-                rel="noreferrer"
-              >
-                WhatsApp Support
+              <a className="secondary-cta" style={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }} href="https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support" target="_blank" rel="noreferrer">
+                WhatsApp us
               </a>
             </div>
-          </motion.div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {contactCards.map((item) => (
-              <ContactCard key={item.title} {...item} />
-            ))}
           </div>
-        </div>
+        </motion.div>
       </section>
     </>
   )
@@ -2627,24 +2593,19 @@ function FloatingActions() {
 
 function Footer() {
   return (
-    <footer className="mt-8 bg-[var(--color-navy-deep)] text-white">
-      <div className="section-shell grid gap-10 py-14 lg:grid-cols-[1.2fr_0.8fr_0.8fr]">
+    <footer className="mt-8 bg-[var(--ink)] text-white">
+      <div className="section-shell grid gap-10 py-16 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--color-electric),var(--color-gold-soft))] font-display text-lg font-bold text-white shadow-[0_20px_45px_-22px_rgba(79,140,255,0.55)]">
-              TE
-            </span>
-            <div>
-              <strong className="block font-display text-lg font-semibold tracking-[-0.03em]">TempEvent</strong>
-              <span className="block text-xs tracking-[0.24em] text-white/46 uppercase">Elite staffing network</span>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] font-display text-base font-bold text-white">E</span>
+            <span className="font-display text-lg font-semibold tracking-tight">Elite Staffing Network</span>
           </div>
-          <p className="mt-6 max-w-md text-sm leading-7 text-white/70">
-            Premium temporary event staffing for corporate clients, hotels, organizers, startups, institutions, and staffing partners across multiple event categories.
+          <p className="mt-6 max-w-sm text-sm leading-6 text-white/60">
+            Elite Staffing Network delivers temporary event staffing for brands, hotels, agencies and organizers across India.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-2">
             {socialLinks.map((link) => (
-              <a key={link.label} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/78 transition hover:bg-white/10" href={link.href} target="_blank" rel="noreferrer">
+              <a key={link.label} className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/70 transition hover:border-white/40 hover:text-white" href={link.href} target="_blank" rel="noreferrer">
                 {link.label}
               </a>
             ))}
@@ -2652,10 +2613,10 @@ function Footer() {
         </div>
 
         <div>
-          <p className="section-kicker text-[var(--color-gold-soft)]">Navigate</p>
-          <div className="mt-5 grid gap-3">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/50">Navigate</p>
+          <div className="mt-5 grid gap-2.5">
             {routes.map((route) => (
-              <Link key={route.path} className="text-sm text-white/72 transition hover:text-white" to={route.path}>
+              <Link key={route.path} className="text-sm text-white/70 transition hover:text-white" to={route.path}>
                 {route.label}
               </Link>
             ))}
@@ -2663,19 +2624,29 @@ function Footer() {
         </div>
 
         <div>
-          <p className="section-kicker text-[var(--color-gold-soft)]">Contact</p>
-          <div className="mt-5 space-y-4 text-sm leading-7 text-white/72">
-            <p>Phone Number</p>
-            <p>Email Address</p>
-            <p>Office Location</p>
-            <p>WhatsApp Support</p>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/50">For staff</p>
+          <div className="mt-5 grid gap-2.5 text-sm text-white/70">
+            <Link to="/careers" className="hover:text-white">Browse jobs</Link>
+            <Link to="/careers" className="hover:text-white">Apply as staff</Link>
+            <Link to="/portal" className="hover:text-white">Staff portal</Link>
+            <Link to="/about" className="hover:text-white">Training &amp; standards</Link>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/50">Contact</p>
+          <div className="mt-5 space-y-3 text-sm leading-6 text-white/70">
+            <p className="flex items-start gap-2"><PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" /> +91 98XXX XXXXX</p>
+            <p className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" /> hire@elitestaffingnetwork.in</p>
+            <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" /> Mumbai · Delhi · Bengaluru</p>
+            <p className="flex items-start gap-2"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" /> 24/7 staffing desk</p>
           </div>
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="section-shell flex flex-col gap-3 py-5 text-sm text-white/52 sm:flex-row sm:items-center sm:justify-between">
-          <p>Temporary Event Staffing Solutions</p>
-          <p>Designed for vendors, event organizers, clients, hotels, startups, and staffing partners.</p>
+        <div className="section-shell flex flex-col gap-3 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Elite Staffing Network · All rights reserved.</p>
+          <p>Registered staffing provider · GST · ESIC · PF</p>
         </div>
       </div>
     </footer>
@@ -2684,35 +2655,54 @@ function Footer() {
 
 function AppShell() {
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(143,194,255,0.34),_transparent_28%),radial-gradient(circle_at_82%_14%,_rgba(253,226,167,0.34),_transparent_18%),linear-gradient(180deg,#f7fbff_0%,#edf5ff_46%,#ffffff_100%)] text-slate-950">
+    <div className="min-h-screen bg-[var(--paper-warm)] text-[var(--ink)]">
       <SeoManager />
 
-      <header className="sticky top-0 z-30 border-b border-[rgba(79,140,255,0.12)] bg-[rgba(255,255,255,0.82)] backdrop-blur-xl">
-        <div className="section-shell flex flex-col gap-4 py-4 md:flex-row md:items-center md:justify-between">
-          <Link className="flex items-center gap-3 text-[var(--color-navy-deep)]" to="/">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--color-electric),var(--color-gold-soft))] font-display text-lg font-bold text-white shadow-[0_20px_45px_-22px_rgba(79,140,255,0.55)]">
-              TE
+      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--paper-warm)]/95 backdrop-blur-md">
+        <div className="section-shell flex items-center justify-between gap-6 py-4">
+          <Link className="flex items-center gap-2.5 text-[var(--ink)]" to="/">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--ink)] font-display text-base font-bold text-white">
+              E
             </span>
-            <span>
-              <strong className="block font-display text-lg font-semibold tracking-[-0.03em]">TempEvent</strong>
-              <span className="block text-xs tracking-[0.24em] text-slate-500 uppercase">Elite staffing network</span>
-            </span>
+            <span className="font-display text-lg font-semibold tracking-tight">Elite Staffing Network</span>
           </Link>
 
-          <nav className="hidden-scrollbar flex gap-2 overflow-x-auto pb-1 md:pb-0">
-            {routes.map((route) => (
+          <nav className="hidden-scrollbar hidden gap-1 overflow-x-auto md:flex">
+            {routes.filter((r) => r.path !== '/hire-staff').map((route) => (
               <NavLink
                 key={route.path}
                 to={route.path}
                 className={({ isActive }) =>
-                  `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${isActive ? 'bg-[var(--color-electric)] text-white shadow-[0_16px_35px_-18px_rgba(79,140,255,0.8)]' : 'text-slate-600 hover:bg-white hover:text-[var(--color-navy-deep)]'}`
+                  `whitespace-nowrap px-3 py-2 text-sm font-medium transition ${isActive ? 'text-[var(--accent)]' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'}`
                 }
               >
                 {route.label}
               </NavLink>
             ))}
           </nav>
+
+          <div className="flex items-center gap-3">
+            <Link to="/careers" className="hidden text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)] lg:inline">
+              Apply as staff
+            </Link>
+            <Link to="/hire-staff" className="primary-cta" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
+              Hire staff
+            </Link>
+          </div>
         </div>
+        <nav className="hidden-scrollbar flex gap-1 overflow-x-auto px-4 pb-3 md:hidden">
+          {routes.map((route) => (
+            <NavLink
+              key={route.path}
+              to={route.path}
+              className={({ isActive }) =>
+                `whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition ${isActive ? 'bg-[var(--ink)] text-white' : 'text-[var(--ink-soft)]'}`
+              }
+            >
+              {route.label}
+            </NavLink>
+          ))}
+        </nav>
       </header>
 
       <Routes>

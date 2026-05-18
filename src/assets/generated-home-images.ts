@@ -1,6 +1,6 @@
-import heroImage from './operations-command-photo.png'
+import heroImage from './operations-command-photo.jpg'
 import hospitalityImage from './guest-experience-photo.jpg'
-import coverageImage from './network-coverage-photo.png'
+import coverageImage from './network-coverage-photo.jpg'
 
 export const generatedHomeImages = {
   hero: heroImage,
