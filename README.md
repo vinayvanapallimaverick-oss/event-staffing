@@ -7,9 +7,20 @@ This template provides a minimal setup to get React working in Vite with HMR and
 Set these variables for the staffing site integrations:
 
 - `VITE_API_BASE_URL`: frontend API base URL.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `ADMIN_TOKEN_SECRET`: backend admin auth configuration.
+- `CORS_ALLOWED_ORIGINS`: optional comma-separated list of additional allowed origins for the backend.
+- `PUBLIC_BASE_URL`: optional backend public base URL override for absolute upload links.
 - `VITE_WHATSAPP_NUMBER`: WhatsApp destination number in digits with country code, for example `919876543210`.
 - `VITE_WHATSAPP_DISPLAY_NUMBER`: optional formatted label shown in the UI.
 - `VITE_WHATSAPP_DEFAULT_MESSAGE`: optional default prefilled WhatsApp message.
+
+## Vercel Deployment
+
+- The app can now run as a single Vercel project with the frontend and backend under the same domain.
+- Use `.env.vercel.example` as the source for your Vercel environment variables and set `VITE_API_BASE_URL=/api`.
+- `vercel.json` is configured to preserve Vercel API routes and still fall back to `index.html` for client-side routing.
+- The current backend uses JSON files and uploaded files on the local filesystem. On Vercel, those are stored under `/tmp`, which is writable but not durable across cold starts or deployments.
+- For production persistence, move the store and uploaded resumes to a real database and object storage service.
 
 Currently, two official plugins are available:
 

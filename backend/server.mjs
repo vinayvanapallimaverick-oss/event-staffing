@@ -10,16 +10,75 @@ import { z } from 'zod'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+const IS_VERCEL = Boolean(process.env.VERCEL)
+const RUNTIME_ROOT = IS_VERCEL ? path.join('/tmp', 'elite-staffing-network') : __dirname
 const PORT = Number(process.env.PORT ?? 8787)
-const DATA_DIR = path.join(__dirname, 'data')
-const UPLOADS_DIR = path.join(__dirname, 'uploads')
+const DATA_DIR = path.join(RUNTIME_ROOT, 'data')
+const UPLOADS_DIR = path.join(RUNTIME_ROOT, 'uploads')
 const STORE_PATH = path.join(DATA_DIR, 'store.json')
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@elitestaffingnetwork.in'
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'Admin@12345'
 const ADMIN_NAME = process.env.ADMIN_NAME ?? 'Elite Staffing Admin'
 const ADMIN_TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET ?? 'replace-this-secret-in-production'
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL ?? '').replace(/\/$/, '')
+const allowedOrigins = new Set(
+  (process.env.CORS_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+)
 
-const allowedOriginPatterns = [/^http:\/\/localhost:\d+$/, /^http:\/\/127\.0\.0\.1:\d+$/]
+const allowedOriginPatterns = [/^http:\/\/localhost:\d+$/, /^http:\/\/127\.0\.0\.1:\d+$/, /^https:\/\/.*\.vercel\.app$/]
+
+function firstHeaderValue(value) {
+  if (Array.isArray(value)) return value[0]
+  return value?.split(',')[0]?.trim() ?? ''
+}
+
+function getRequestOrigin(req) {
+  const host = firstHeaderValue(req.headers['x-forwarded-host']) || req.get('host')
+  const protocol = firstHeaderValue(req.headers['x-forwarded-proto']) || req.protocol || 'http'
+
+  if (!host) {
+    return PUBLIC_BASE_URL
+  }
+
+  return `${protocol}://${host}`
+}
+
+function buildPublicUrl(req, relativePath) {
+  const normalizedPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`
+  const origin = PUBLIC_BASE_URL || getRequestOrigin(req)
+  return origin ? `${origin}${normalizedPath}` : normalizedPath
+}
+
+function getCandidateResumePath(candidate) {
+  if (!candidate.resume) return null
+  if (candidate.resume.path) return candidate.resume.path
+  if (candidate.resume.storedName) return `/api/uploads/${candidate.resume.storedName}`
+  if (typeof candidate.resume.url === 'string' && candidate.resume.url.startsWith('/uploads/')) {
+    return candidate.resume.url.replace(/^\/uploads/, '/api/uploads')
+  }
+  if (typeof candidate.resume.url === 'string' && candidate.resume.url.startsWith('/api/uploads/')) {
+    return candidate.resume.url
+  }
+  return null
+}
+
+function mapCandidateForResponse(candidate, req) {
+  if (!candidate.resume) return candidate
+
+  const resumePath = getCandidateResumePath(candidate)
+
+  return {
+    ...candidate,
+    resume: {
+      ...candidate.resume,
+      path: resumePath,
+      url: resumePath ? buildPublicUrl(req, resumePath) : candidate.resume.url ?? null,
+    },
+  }
+}
 
 // ---------- Public form schemas ----------
 const hireRequestSchema = z.object({
@@ -570,17 +629,25 @@ const upload = multer({
 const app = express()
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOriginPatterns.some((pattern) => pattern.test(origin))) {
-        callback(null, true)
-        return
-      }
-      callback(new Error('Origin not allowed by CORS'))
-    },
+  cors((req, callback) => {
+    const origin = req.header('origin')
+    const requestOrigin = getRequestOrigin(req)
+
+    if (
+      !origin ||
+      origin === requestOrigin ||
+      allowedOrigins.has(origin) ||
+      allowedOriginPatterns.some((pattern) => pattern.test(origin))
+    ) {
+      callback(null, { origin: true })
+      return
+    }
+
+    callback(new Error('Origin not allowed by CORS'))
   }),
 )
 app.use(express.json({ limit: '1mb' }))
+app.use('/api/uploads', express.static(UPLOADS_DIR))
 app.use('/uploads', express.static(UPLOADS_DIR))
 
 app.get('/api/health', (_req, res) => {
@@ -624,7 +691,8 @@ app.post('/api/candidates', upload.single('resume'), async (req, res, next) => {
             originalName: req.file.originalname,
             storedName: req.file.filename,
             size: req.file.size,
-            url: `/uploads/${req.file.filename}`,
+            path: `/api/uploads/${req.file.filename}`,
+            url: `/api/uploads/${req.file.filename}`,
           }
         : null,
     }
@@ -632,7 +700,7 @@ app.post('/api/candidates', upload.single('resume'), async (req, res, next) => {
       store.candidates.unshift(record)
       return record
     })
-    res.status(201).json({ message: 'Candidate application submitted successfully.', candidate: record })
+    res.status(201).json({ message: 'Candidate application submitted successfully.', candidate: mapCandidateForResponse(record, req) })
   } catch (error) {
     next(error)
   }
@@ -859,7 +927,7 @@ app.patch('/api/admin/hire-requests/:id', authMiddleware, async (req, res, next)
 app.get('/api/admin/candidates', authMiddleware, async (_req, res, next) => {
   try {
     const store = await readStore()
-    res.json({ items: store.candidates, total: store.candidates.length })
+    res.json({ items: store.candidates.map((candidate) => mapCandidateForResponse(candidate, _req)), total: store.candidates.length })
   } catch (error) {
     next(error)
   }
@@ -879,7 +947,7 @@ app.patch('/api/admin/candidates/:id', authMiddleware, async (req, res, next) =>
       res.status(404).json({ message: 'Candidate not found.' })
       return
     }
-    res.json({ item: result })
+    res.json({ item: mapCandidateForResponse(result, req) })
   } catch (error) {
     next(error)
   }
@@ -972,6 +1040,12 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ message: 'Something went wrong on the server.' })
 })
 
-app.listen(PORT, () => {
-  console.log(`Elite Staffing Network API running on http://localhost:${PORT}`)
-})
+const isDirectRun = process.argv[1] ? path.resolve(process.argv[1]) === __filename : false
+
+if (isDirectRun) {
+  app.listen(PORT, () => {
+    console.log(`Elite Staffing Network API running on http://localhost:${PORT}`)
+  })
+}
+
+export default app
