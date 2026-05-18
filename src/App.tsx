@@ -18,7 +18,6 @@ import {
   Headphones,
   Hotel,
   Landmark,
-  LayoutDashboard,
   Mail,
   MapPin,
   Megaphone,
@@ -39,6 +38,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { z } from 'zod'
 import { generatedHomeImages } from './assets/generated-home-images'
+import {
+  submitCandidateApplication,
+  submitContactRequest,
+  submitHireRequest,
+} from './lib/api'
+import { AdminPortal } from './admin/AdminPortal'
+import { WHATSAPP_DISPLAY_NUMBER, buildWhatsAppUrl } from './lib/whatsapp'
 
 const routes = [
   {
@@ -75,13 +81,6 @@ const routes = [
     title: 'Join the Elite Staffing Network',
     description:
       'Browse current event staffing openings, filter by category and location, and apply with your profile and resume.',
-  },
-  {
-    path: '/portal',
-    label: 'Portal',
-    title: 'Vendor, recruiter, and client portal built for staffing visibility',
-    description:
-      'Preview a premium partner dashboard with analytics, staffing status, job requests, notifications, and quick actions for recruiters, vendors, and clients.',
   },
   {
     path: '/about',
@@ -486,7 +485,7 @@ const contactCards = [
   },
   {
     title: 'WhatsApp Support',
-    value: 'WhatsApp Support',
+    value: WHATSAPP_DISPLAY_NUMBER,
     note: 'Quick connect for live staffing needs and partner conversations.',
     icon: MessageCircle,
   },
@@ -495,8 +494,15 @@ const contactCards = [
 const socialLinks = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com' },
   { label: 'Instagram', href: 'https://www.instagram.com' },
-  { label: 'WhatsApp', href: 'https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support' },
+  { label: 'WhatsApp', href: buildWhatsAppUrl() },
 ]
+
+const whatsappLinks = {
+  general: buildWhatsAppUrl(),
+  hire: buildWhatsAppUrl('Hi Elite Staffing Network, I need temporary event staffing support for an upcoming event.'),
+  urgent: buildWhatsAppUrl('Hi Elite Staffing Network, I need urgent temporary event staffing support and a callback.'),
+  contact: buildWhatsAppUrl('Hi Elite Staffing Network, I want to discuss a staffing requirement.'),
+}
 
 const jobBoard = [
   {
@@ -543,162 +549,12 @@ const jobBoard = [
   },
 ]
 
-const portalRoles = ['Recruiter', 'Vendor', 'Client'] as const
-type PortalRole = (typeof portalRoles)[number]
-
-type PortalMetric = {
-  label: string
-  value: string
-  detail: string
-  icon: LucideIcon
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 
-type PortalRequest = {
-  title: string
-  account: string
-  city: string
-  status: string
-}
-
-type PortalStage = {
-  label: string
-  count: string
-  width: string
-}
-
-type PortalContent = {
-  summary: string
-  metrics: PortalMetric[]
-  requests: PortalRequest[]
-  stages: PortalStage[]
-  notifications: string[]
-  actions: string[]
-}
-
-const portalContent: Record<PortalRole, PortalContent> = {
-  Recruiter: {
-    summary:
-      'Track candidate pipelines, shortlist progress, attendance confirmations, and recruiter response times in one premium dashboard.',
-    metrics: [
-      {
-        label: 'Open job requests',
-        value: '24',
-        detail: 'Across 6 active event clients',
-        icon: BriefcaseBusiness,
-      },
-      {
-        label: 'Candidates in review',
-        value: '186',
-        detail: 'Profile screening in progress',
-        icon: Users,
-      },
-      {
-        label: 'Fill rate',
-        value: '92%',
-        detail: 'For current week staffing slots',
-        icon: BarChart3,
-      },
-    ],
-    requests: [
-      { title: 'Guest Relation Executives', account: 'Summit Expo', city: 'Bengaluru', status: 'Shortlisting' },
-      { title: 'Registration Desk Crew', account: 'Northstar Events', city: 'Mumbai', status: 'Interviewing' },
-      { title: 'VIP Hospitality Hosts', account: 'Aureon Hotels', city: 'Hyderabad', status: 'Confirmed' },
-    ],
-    stages: [
-      { label: 'Brief received', count: '24', width: '96%' },
-      { label: 'Shortlisted', count: '18', width: '78%' },
-      { label: 'Confirmed', count: '11', width: '58%' },
-      { label: 'Deployed', count: '7', width: '42%' },
-    ],
-    notifications: [
-      '10 candidates awaiting final confirmation',
-      '3 urgent briefs need same-day outreach',
-      '2 client scorecards updated in the last hour',
-    ],
-    actions: ['Upload candidate sheet', 'Share shortlist', 'Mark attendance', 'Request approvals'],
-  },
-  Vendor: {
-    summary:
-      'Monitor vendor assignments, staffing status, SLA health, and payout-related activity across all active staffing requests.',
-    metrics: [
-      {
-        label: 'Assigned briefs',
-        value: '14',
-        detail: 'Multi-location event support',
-        icon: LayoutDashboard,
-      },
-      {
-        label: 'Staff ready',
-        value: '128',
-        detail: 'Profiles approved and verified',
-        icon: BadgeCheck,
-      },
-      {
-        label: 'On-time reporting',
-        value: '97%',
-        detail: 'Vendor compliance this month',
-        icon: ShieldCheck,
-      },
-    ],
-    requests: [
-      { title: 'Concert Entry Management', account: 'City Convention', city: 'Chennai', status: 'Deployment Ready' },
-      { title: 'Brand Ambassador Teams', account: 'BluePeak Brands', city: 'Delhi NCR', status: 'Roster Pending' },
-      { title: 'Housekeeping Support', account: 'Premier Venues', city: 'Goa', status: 'Confirmed' },
-    ],
-    stages: [
-      { label: 'Assigned', count: '14', width: '94%' },
-      { label: 'Roster locked', count: '10', width: '74%' },
-      { label: 'Transit ready', count: '8', width: '55%' },
-      { label: 'On ground', count: '5', width: '36%' },
-    ],
-    notifications: [
-      'Roster upload due for 2 campaigns',
-      'Venue reporting sheet shared by operations',
-      'Payout summary ready for review',
-    ],
-    actions: ['Upload roster', 'Download brief', 'Share invoices', 'Raise support ticket'],
-  },
-  Client: {
-    summary:
-      'Review staffing status, deployment health, analytics, and service notifications with real-time visibility before event day.',
-    metrics: [
-      {
-        label: 'Active events',
-        value: '9',
-        detail: 'Across hospitality and brand programs',
-        icon: CalendarRange,
-      },
-      {
-        label: 'Confirmed staff',
-        value: '342',
-        detail: 'Mapped to current event calendars',
-        icon: Users,
-      },
-      {
-        label: 'Service score',
-        value: '4.9/5',
-        detail: 'Client satisfaction benchmark',
-        icon: Star,
-      },
-    ],
-    requests: [
-      { title: 'Corporate Summit Staffing', account: 'Velocity Startups', city: 'Hyderabad', status: 'Live Tracking' },
-      { title: 'Hotel Banquet Team', account: 'Aureon Hotels', city: 'Bengaluru', status: 'Confirmed' },
-      { title: 'Promo Activation Crew', account: 'BluePeak Brands', city: 'Mumbai', status: 'In Progress' },
-    ],
-    stages: [
-      { label: 'Requested', count: '12', width: '100%' },
-      { label: 'Confirmed', count: '9', width: '76%' },
-      { label: 'Supervised', count: '6', width: '52%' },
-      { label: 'Closed', count: '4', width: '32%' },
-    ],
-    notifications: [
-      'Deployment sheet shared for tomorrow’s conference',
-      'Supervisor contact added for the hotel event',
-      'Post-event feedback form ready for review',
-    ],
-    actions: ['Create new request', 'Download staffing plan', 'Review analytics', 'Message account manager'],
-  },
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 const hireStaffSchema = z.object({
@@ -775,9 +631,12 @@ function SeoManager() {
   const location = useLocation()
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-
-    const activeRoute = routes.find((route) => route.path === location.pathname) ?? routes[0]
+    const activeRoute = location.pathname.startsWith('/admin')
+      ? {
+          title: 'Admin Portal',
+          description: 'Super Admin Console for the Elite Staffing Network platform.',
+        }
+      : routes.find((route) => route.path === location.pathname) ?? routes[0]
 
     document.title = `${activeRoute.title} | Elite Staffing Network`
 
@@ -785,7 +644,18 @@ function SeoManager() {
     if (descriptionTag) {
       descriptionTag.setAttribute('content', activeRoute.description)
     }
-  }, [location.pathname])
+
+    if (!location.hash) {
+      window.scrollTo(0, 0)
+      return
+    }
+
+    const sectionId = decodeURIComponent(location.hash.slice(1))
+
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }, [location.pathname, location.hash])
 
   return null
 }
@@ -861,11 +731,15 @@ function PageHero({
   title,
   description,
   highlights,
+  primaryAction = { label: 'Hire Staff Now', to: '/hire-staff' },
+  secondaryAction = { label: 'Request Callback', to: '/contact' },
 }: {
   eyebrow: string
   title: string
   description: string
   highlights: string[]
+  primaryAction?: { label: string; to?: string; onClick?: () => void }
+  secondaryAction?: { label: string; to?: string; onClick?: () => void }
 }) {
   return (
     <section className="section-shell pb-12 pt-10 sm:pt-14">
@@ -878,13 +752,26 @@ function PageHero({
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">{description}</p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link className="primary-cta" to="/hire-staff">
-                Hire Staff Now
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link className="secondary-cta" to="/contact">
-                Request Callback
-              </Link>
+              {primaryAction.onClick ? (
+                <button type="button" className="primary-cta" onClick={primaryAction.onClick}>
+                  {primaryAction.label}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <Link className="primary-cta" to={primaryAction.to ?? '/hire-staff'}>
+                  {primaryAction.label}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
+              {secondaryAction.onClick ? (
+                <button type="button" className="secondary-cta" onClick={secondaryAction.onClick}>
+                  {secondaryAction.label}
+                </button>
+              ) : (
+                <Link className="secondary-cta" to={secondaryAction.to ?? '/contact'}>
+                  {secondaryAction.label}
+                </Link>
+              )}
             </div>
           </div>
           <div className="dark-panel p-6 sm:p-8">
@@ -1032,7 +919,7 @@ function HomePage() {
               <Link className="primary-cta" to="/hire-staff">
                 Hire staff now <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link className="secondary-cta" to="/careers">
+              <Link className="secondary-cta" to="/careers#candidate-form">
                 Apply as staff
               </Link>
             </div>
@@ -1349,8 +1236,7 @@ function HomePage() {
                 We hire trained event coordinators, hospitality professionals, brand promoters, technical crew, security and freelance event talent across India.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link className="primary-cta" to="/careers">Apply as staff <ArrowRight className="h-4 w-4" /></Link>
-                <Link className="secondary-cta" style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'white' }} to="/portal">Partner portal</Link>
+                <Link className="primary-cta" to="/careers#candidate-form">Apply as staff <ArrowRight className="h-4 w-4" /></Link>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1424,7 +1310,7 @@ function HomePage() {
               <Link className="primary-cta" style={{ background: 'white', color: 'var(--ink)', borderColor: 'white' }} to="/hire-staff">
                 Share your brief <ArrowRight className="h-4 w-4" />
               </Link>
-              <a className="secondary-cta" style={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }} href="https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support" target="_blank" rel="noreferrer">
+              <a className="secondary-cta" style={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }} href={whatsappLinks.hire} target="_blank" rel="noreferrer">
                 WhatsApp us
               </a>
             </div>
@@ -1553,7 +1439,23 @@ function IndustriesPage() {
 
 function HireStaffPage() {
   const [currentStep, setCurrentStep] = useState(0)
-  const [submitted, setSubmitted] = useState(false)
+  const [submittedRequest, setSubmittedRequest] = useState<{ id: string; message: string } | null>(null)
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const initialValues = {
+    eventType: '',
+    staffCount: 10,
+    location: '',
+    eventDate: '',
+    budget: '',
+    skills: '',
+    notes: '',
+    company: '',
+    contactName: '',
+    email: '',
+    phone: '',
+  }
 
   const {
     control,
@@ -1565,19 +1467,7 @@ function HireStaffPage() {
   } = useForm<HireStaffFormValues>({
     resolver: zodResolver(hireStaffSchema),
     mode: 'onTouched',
-    defaultValues: {
-      eventType: '',
-      staffCount: 10,
-      location: '',
-      eventDate: '',
-      budget: '',
-      skills: '',
-      notes: '',
-      company: '',
-      contactName: '',
-      email: '',
-      phone: '',
-    },
+    defaultValues: initialValues,
   })
 
   const values = useWatch({ control })
@@ -1590,22 +1480,27 @@ function HireStaffPage() {
     }
   }
 
-  const onSubmit = handleSubmit(() => {
-    setSubmitted(true)
-    setCurrentStep(0)
-    reset({
-      eventType: '',
-      staffCount: 10,
-      location: '',
-      eventDate: '',
-      budget: '',
-      skills: '',
-      notes: '',
-      company: '',
-      contactName: '',
-      email: '',
-      phone: '',
-    })
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    try {
+      const response = await submitHireRequest({
+        ...values,
+        notes: values.notes ?? '',
+      })
+
+      setSubmittedRequest({
+        id: response.request.id,
+        message: response.message,
+      })
+      setCurrentStep(0)
+      reset(initialValues)
+    } catch (error) {
+      setSubmitError(getErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
   })
 
   return (
@@ -1620,11 +1515,13 @@ function HireStaffPage() {
           'Designed for CRM, Sheets, and API-ready integrations',
           'Ideal for urgent staffing briefs and multi-day events',
         ]}
+        primaryAction={{ label: 'Start Your Request', onClick: () => scrollToSection('request-form') }}
+        secondaryAction={{ label: 'Request Callback', to: '/contact#contact-form' }}
       />
 
       <section className="section-shell pb-24">
         <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr]">
-          <motion.section {...revealUp} className="surface-panel p-6 sm:p-8">
+          <motion.section id="request-form" {...revealUp} className="surface-panel p-6 sm:p-8">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="section-kicker">Staffing request form</p>
@@ -1645,7 +1542,7 @@ function HireStaffPage() {
               />
             </div>
 
-            {submitted ? (
+            {submittedRequest ? (
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -1653,17 +1550,27 @@ function HireStaffPage() {
               >
                 <p className="section-kicker">Request captured</p>
                 <h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)]">
-                  Your staffing request is ready for follow-up.
+                  Your staffing request is now in the backend queue.
                 </h3>
                 <p className="mt-3 text-sm leading-7 text-slate-600">
-                  The structure is now ready for CRM or Google Sheets integration. Replace the submit handler with your preferred API when you are ready to connect the backend.
+                  {submittedRequest.message}
                 </p>
-                <button type="button" onClick={() => setSubmitted(false)} className="primary-cta mt-6">
+                <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+                  Reference ID: {submittedRequest.id}
+                </p>
+                <button type="button" onClick={() => setSubmittedRequest(null)} className="primary-cta mt-6">
                   Submit another request
                 </button>
               </motion.div>
             ) : (
-              <form className="mt-8" onSubmit={onSubmit}>
+              <>
+                {submitError ? (
+                  <div className="mt-8 rounded-[1.4rem] border border-[rgba(255,90,60,0.2)] bg-[rgba(255,90,60,0.08)] p-4 text-sm leading-7 text-[var(--accent-deep)]">
+                    {submitError}
+                  </div>
+                ) : null}
+
+                <form className="mt-8" onSubmit={onSubmit}>
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentStep}
@@ -1799,14 +1706,15 @@ function HireStaffPage() {
                         <ArrowRight className="h-4 w-4" />
                       </button>
                     ) : (
-                      <button type="submit" className="primary-cta">
-                        Submit Request
+                      <button type="submit" className="primary-cta" disabled={isSubmitting}>
+                        {isSubmitting ? 'Submitting...' : 'Submit Request'}
                         <ArrowRight className="h-4 w-4" />
                       </button>
                     )}
                   </div>
                 </div>
-              </form>
+                </form>
+              </>
             )}
           </motion.section>
 
@@ -1822,9 +1730,15 @@ function HireStaffPage() {
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
                   className="primary-cta"
-                  href="https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support"
+                  href={whatsappLinks.urgent}
                   target="_blank"
                   rel="noreferrer"
+                  style={{
+                    background: '#25D366',
+                    borderColor: '#25D366',
+                    color: 'white',
+                    boxShadow: '0 18px 45px -30px rgba(37, 211, 102, 0.9)',
+                  }}
                 >
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp Quick Connect
@@ -1878,11 +1792,28 @@ function CareersPage() {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('All')
   const [locationFilter, setLocationFilter] = useState('All')
-  const [submitted, setSubmitted] = useState(false)
+  const [submittedApplication, setSubmittedApplication] = useState<{
+    id: string
+    message: string
+    resumeName: string | null
+  } | null>(null)
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const deferredSearch = useDeferredValue(search)
 
   const categories = ['All', ...new Set(jobBoard.map((job) => job.category))]
   const locations = ['All', ...new Set(jobBoard.map((job) => job.location))]
+
+  const initialValues = {
+    fullName: '',
+    email: '',
+    phone: '',
+    category: '',
+    location: '',
+    availability: '',
+    summary: '',
+    resume: undefined,
+  }
 
   const {
     register,
@@ -1893,16 +1824,7 @@ function CareersPage() {
   } = useForm<CandidateFormValues>({
     resolver: zodResolver(candidateSchema),
     mode: 'onTouched',
-    defaultValues: {
-      fullName: '',
-      email: '',
-      phone: '',
-      category: '',
-      location: '',
-      availability: '',
-      summary: '',
-      resume: undefined,
-    },
+    defaultValues: initialValues,
   })
 
   const filteredJobs = jobBoard.filter((job) => {
@@ -1916,22 +1838,41 @@ function CareersPage() {
     return matchesSearch && matchesCategory && matchesLocation
   })
 
-  const onSubmit = handleSubmit(() => {
-    setSubmitted(true)
-    reset({
-      fullName: '',
-      email: '',
-      phone: '',
-      category: '',
-      location: '',
-      availability: '',
-      summary: '',
-      resume: undefined,
-    })
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    try {
+      const resumeFile = values.resume?.[0] ?? null
+      const response = await submitCandidateApplication(
+        {
+          fullName: values.fullName,
+          email: values.email,
+          phone: values.phone,
+          category: values.category,
+          location: values.location,
+          availability: values.availability,
+          summary: values.summary,
+        },
+        resumeFile,
+      )
+
+      setSubmittedApplication({
+        id: response.candidate.id,
+        message: response.message,
+        resumeName: response.candidate.resume?.originalName ?? null,
+      })
+      reset(initialValues)
+    } catch (error) {
+      setSubmitError(getErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
   })
 
   const handleQuickApply = (job: (typeof jobBoard)[number]) => {
-    setSubmitted(false)
+    setSubmittedApplication(null)
+    setSubmitError('')
     setValue('category', job.category)
     setValue('location', job.location)
     document.getElementById('candidate-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -1949,6 +1890,8 @@ function CareersPage() {
           'Flexible gigs for event, hospitality, promo, and tech teams',
           'Clean application experience ready for ATS integration',
         ]}
+        primaryAction={{ label: 'Apply as Staff', onClick: () => scrollToSection('candidate-form') }}
+        secondaryAction={{ label: 'Talk to Recruiter', to: '/contact#contact-form' }}
       />
 
       <section className="section-shell pb-24">
@@ -2031,21 +1974,33 @@ function CareersPage() {
               Share your experience, preferred category, location, and resume to join the active staffing network.
             </p>
 
-            {submitted ? (
+            {submittedApplication ? (
               <div className="mt-8 rounded-[1.8rem] border border-[rgba(79,140,255,0.18)] bg-[rgba(79,140,255,0.08)] p-6">
                 <p className="section-kicker">Profile captured</p>
                 <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">
-                  Your registration is ready for recruiter review.
+                  Your registration is stored for recruiter review.
                 </h3>
                 <p className="mt-3 text-sm leading-7 text-slate-600">
-                  Connect this form to your ATS, CRM, or staffing workflow to start receiving applications in production.
+                  {submittedApplication.message}
                 </p>
-                <button type="button" className="primary-cta mt-6" onClick={() => setSubmitted(false)}>
+                <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+                  Application ID: {submittedApplication.id}
+                </p>
+                {submittedApplication.resumeName ? (
+                  <p className="mt-2 text-sm leading-7 text-slate-600">Resume uploaded: {submittedApplication.resumeName}</p>
+                ) : null}
+                <button type="button" className="primary-cta mt-6" onClick={() => setSubmittedApplication(null)}>
                   Register another candidate
                 </button>
               </div>
             ) : (
               <form className="mt-8 grid gap-5" onSubmit={onSubmit}>
+                {submitError ? (
+                  <div className="rounded-[1.4rem] border border-[rgba(255,90,60,0.2)] bg-[rgba(255,90,60,0.08)] p-4 text-sm leading-7 text-[var(--accent-deep)]">
+                    {submitError}
+                  </div>
+                ) : null}
+
                 <label className="grid gap-2">
                   <span className="field-label">Full name</span>
                   <input className="field-input" placeholder="Your full name" {...register('fullName')} />
@@ -2107,176 +2062,13 @@ function CareersPage() {
                   </div>
                 </label>
 
-                <button type="submit" className="primary-cta mt-2">
-                  Submit Profile
+                <button type="submit" className="primary-cta mt-2" disabled={isSubmitting}>
+                  {isSubmitting ? 'Submitting...' : 'Submit Profile'}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             )}
           </motion.section>
-        </div>
-      </section>
-    </>
-  )
-}
-
-function PortalPage() {
-  const [activeRole, setActiveRole] = useState<PortalRole>('Recruiter')
-  const activeContent = portalContent[activeRole]
-
-  return (
-    <>
-      <PageHero
-        eyebrow="Vendor / Recruiter Login"
-        title="A clean enterprise dashboard for recruiters, vendors, and clients"
-        description="The portal view is designed to give every stakeholder clear access to job requests, candidate tracking, staffing status, notifications, and analytics."
-        highlights={[
-          'Role-based dashboard views for recruiters, vendors, and clients',
-          'Analytics cards, staffing status, and quick actions',
-          'Operational visibility for live event requests and deployment health',
-          'Ready to connect with secure auth, CRM, ATS, and reporting systems',
-        ]}
-      />
-
-      <section className="section-shell pb-24">
-        <div className="grid gap-8 xl:grid-cols-[0.92fr_1.08fr]">
-          <motion.section {...revealUp} className="surface-panel p-6 sm:p-8">
-            <p className="section-kicker">Secure access</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)]">
-              Role-based portal login design
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              Select the dashboard perspective you want to preview. The login form is ready for SSO or secure authentication integration.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              {portalRoles.map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => setActiveRole(role)}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${activeRole === role ? 'bg-[var(--color-electric)] text-white shadow-[0_16px_35px_-18px_rgba(79,140,255,0.8)]' : 'bg-[rgba(79,140,255,0.08)] text-[var(--color-navy)] hover:bg-[rgba(79,140,255,0.14)]'}`}
-                >
-                  {role}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-8 grid gap-5">
-              <label className="grid gap-2">
-                <span className="field-label">Work email</span>
-                <input className="field-input" placeholder="name@company.com" />
-              </label>
-              <label className="grid gap-2">
-                <span className="field-label">Password</span>
-                <input className="field-input" type="password" placeholder="Enter password" />
-              </label>
-            </div>
-
-            <button type="button" className="primary-cta mt-6 w-full justify-center">
-              <LayoutDashboard className="h-4 w-4" />
-              Secure Login
-            </button>
-
-            <div className="mt-8 rounded-[1.6rem] border border-[rgba(79,140,255,0.14)] bg-[rgba(79,140,255,0.06)] p-5 text-sm leading-7 text-slate-600">
-              {activeContent.summary}
-            </div>
-          </motion.section>
-
-          <div className="space-y-6">
-            <div className="grid gap-5 md:grid-cols-3">
-              {activeContent.metrics.map((metric) => {
-                const Icon = metric.icon
-
-                return (
-                  <motion.div key={metric.label} {...revealUp} className="surface-card p-5">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-[1rem] bg-[linear-gradient(135deg,rgba(79,140,255,0.16),rgba(253,226,167,0.32))] text-[var(--color-navy-deep)]">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <p className="mt-5 font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)]">{metric.value}</p>
-                    <p className="mt-2 text-sm font-semibold text-[var(--color-navy)]">{metric.label}</p>
-                    <p className="mt-2 text-sm leading-7 text-slate-600">{metric.detail}</p>
-                  </motion.div>
-                )
-              })}
-            </div>
-
-            <div className="grid gap-6 xl:grid-cols-[1.06fr_0.94fr]">
-              <motion.div {...revealUp} className="surface-panel p-6 sm:p-8">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="section-kicker">Job requests</p>
-                    <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">
-                      Active request tracker
-                    </h3>
-                  </div>
-                  <span className="rounded-full bg-[rgba(79,140,255,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-navy)]">{activeRole} view</span>
-                </div>
-
-                <div className="mt-6 space-y-4">
-                  {activeContent.requests.map((item) => (
-                    <div key={`${item.title}-${item.account}`} className="surface-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-display text-xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">{item.title}</p>
-                        <p className="mt-1 text-sm text-slate-500">{item.account} • {item.city}</p>
-                      </div>
-                      <span className="rounded-full bg-[rgba(79,140,255,0.12)] px-4 py-2 text-sm font-semibold text-[var(--color-navy)]">
-                        {item.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-
-              <motion.div {...revealUp} className="dark-panel p-6 sm:p-8">
-                <p className="section-kicker text-[var(--color-gold-soft)]">Staffing status</p>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-white">
-                  Pipeline visibility
-                </h3>
-                <div className="mt-6 space-y-4">
-                  {activeContent.stages.map((stage) => (
-                    <div key={stage.label}>
-                      <div className="flex items-center justify-between text-sm text-white/74">
-                        <span>{stage.label}</span>
-                        <span>{stage.count}</span>
-                      </div>
-                      <div className="mt-2 h-2 rounded-full bg-white/10">
-                        <div className="h-full rounded-full bg-[linear-gradient(135deg,var(--color-gold),var(--color-gold-soft))]" style={{ width: stage.width }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-
-            <div className="grid gap-6 xl:grid-cols-2">
-              <motion.div {...revealUp} className="surface-panel p-6 sm:p-8">
-                <p className="section-kicker">Notifications</p>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">Operational updates</h3>
-                <div className="mt-6 space-y-4">
-                  {activeContent.notifications.map((item) => (
-                    <div key={item} className="surface-card flex gap-3 p-4">
-                      <BellRing className="mt-1 h-4 w-4 shrink-0 text-[var(--color-electric)]" />
-                      <p className="text-sm leading-7 text-slate-600">{item}</p>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-
-              <motion.div {...revealUp} className="surface-panel p-6 sm:p-8">
-                <p className="section-kicker">Quick actions</p>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">Move the workflow faster</h3>
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {activeContent.actions.map((item) => (
-                    <button key={item} type="button" className="surface-card flex items-center justify-between gap-3 p-4 text-left text-sm font-semibold text-[var(--color-navy)]">
-                      <span>{item}</span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[var(--color-electric)]" />
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-          </div>
         </div>
       </section>
     </>
@@ -2418,7 +2210,17 @@ function AboutPage() {
 }
 
 function ContactPage() {
-  const [submitted, setSubmitted] = useState(false)
+  const [submittedInquiry, setSubmittedInquiry] = useState<{ id: string; message: string } | null>(null)
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const initialValues = {
+    name: '',
+    company: '',
+    email: '',
+    phone: '',
+    requirement: '',
+  }
 
   const {
     register,
@@ -2428,18 +2230,25 @@ function ContactPage() {
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     mode: 'onTouched',
-    defaultValues: {
-      name: '',
-      company: '',
-      email: '',
-      phone: '',
-      requirement: '',
-    },
+    defaultValues: initialValues,
   })
 
-  const onSubmit = handleSubmit(() => {
-    setSubmitted(true)
-    reset({ name: '', company: '', email: '', phone: '', requirement: '' })
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError('')
+    setIsSubmitting(true)
+
+    try {
+      const response = await submitContactRequest(values)
+      setSubmittedInquiry({
+        id: response.inquiry.id,
+        message: response.message,
+      })
+      reset(initialValues)
+    } catch (error) {
+      setSubmitError(getErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
   })
 
   return (
@@ -2454,34 +2263,45 @@ function ContactPage() {
           'WhatsApp support and callback-friendly contact flow',
           'Business contact cards for quick trust and conversion',
         ]}
+        primaryAction={{ label: 'Hire Staff Now', to: '/hire-staff#request-form' }}
+        secondaryAction={{ label: 'Request Callback', onClick: () => scrollToSection('contact-form') }}
       />
 
       <section className="section-shell pb-24">
         <div className="grid gap-8 xl:grid-cols-[0.95fr_1.05fr]">
-          <motion.section {...revealUp} className="surface-panel p-6 sm:p-8">
+          <motion.section id="contact-form" {...revealUp} className="surface-panel p-6 sm:p-8">
             <p className="section-kicker">Premium inquiry form</p>
             <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.04em] text-[var(--color-navy-deep)]">
-              Hire Professional Event Staff Today
+              Start your staffing inquiry today
             </h2>
             <p className="mt-3 text-sm leading-7 text-slate-600">
               Share your requirement and the structure is ready to connect with your CRM, lead capture pipeline, or API workflow.
             </p>
 
-            {submitted ? (
+            {submittedInquiry ? (
               <div className="mt-8 rounded-[1.8rem] border border-[rgba(79,140,255,0.18)] bg-[rgba(79,140,255,0.08)] p-6">
                 <p className="section-kicker">Inquiry captured</p>
                 <h3 className="mt-3 font-display text-2xl font-semibold tracking-[-0.03em] text-[var(--color-navy-deep)]">
-                  Your contact request is ready for follow-up.
+                  Your staffing inquiry is now in the backend queue.
                 </h3>
                 <p className="mt-3 text-sm leading-7 text-slate-600">
-                  Replace the submit handler with your preferred backend endpoint to route leads directly into your sales process.
+                  {submittedInquiry.message}
                 </p>
-                <button type="button" className="primary-cta mt-6" onClick={() => setSubmitted(false)}>
+                <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+                  Inquiry ID: {submittedInquiry.id}
+                </p>
+                <button type="button" className="primary-cta mt-6" onClick={() => setSubmittedInquiry(null)}>
                   Submit another inquiry
                 </button>
               </div>
             ) : (
               <form className="mt-8 grid gap-5" onSubmit={onSubmit}>
+                {submitError ? (
+                  <div className="rounded-[1.4rem] border border-[rgba(255,90,60,0.2)] bg-[rgba(255,90,60,0.08)] p-4 text-sm leading-7 text-[var(--accent-deep)]">
+                    {submitError}
+                  </div>
+                ) : null}
+
                 <label className="grid gap-2">
                   <span className="field-label">Name</span>
                   <input className="field-input" placeholder="Your name" {...register('name')} />
@@ -2514,13 +2334,13 @@ function ContactPage() {
                 </label>
 
                 <div className="flex flex-wrap gap-4">
-                  <button type="submit" className="primary-cta">
-                    Send Inquiry
+                  <button type="submit" className="primary-cta" disabled={isSubmitting}>
+                    {isSubmitting ? 'Sending...' : 'Send Inquiry'}
                     <ArrowRight className="h-4 w-4" />
                   </button>
                   <a
                     className="secondary-cta"
-                    href="https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support"
+                    href={whatsappLinks.contact}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -2579,7 +2399,7 @@ function FloatingActions() {
         </Link>
         <a
           className="secondary-cta border-[rgba(79,140,255,0.18)] bg-white/92 text-[var(--color-navy)] shadow-[0_20px_50px_-34px_rgba(79,140,255,0.38)]"
-          href="https://api.whatsapp.com/send?text=I%20need%20temporary%20event%20staffing%20support"
+          href={whatsappLinks.urgent}
           target="_blank"
           rel="noreferrer"
         >
@@ -2627,8 +2447,8 @@ function Footer() {
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/50">For staff</p>
           <div className="mt-5 grid gap-2.5 text-sm text-white/70">
             <Link to="/careers" className="hover:text-white">Browse jobs</Link>
-            <Link to="/careers" className="hover:text-white">Apply as staff</Link>
-            <Link to="/portal" className="hover:text-white">Staff portal</Link>
+            <Link to="/careers#candidate-form" className="hover:text-white">Apply as staff</Link>
+            <Link to="/admin" className="hover:text-white">Admin portal</Link>
             <Link to="/about" className="hover:text-white">Training &amp; standards</Link>
           </div>
         </div>
@@ -2682,7 +2502,7 @@ function AppShell() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link to="/careers" className="hidden text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)] lg:inline">
+            <Link to="/careers#candidate-form" className="hidden text-sm font-semibold text-[var(--ink-soft)] hover:text-[var(--ink)] lg:inline">
               Apply as staff
             </Link>
             <Link to="/hire-staff" className="primary-cta" style={{ padding: '0.65rem 1.1rem', fontSize: '0.85rem' }}>
@@ -2711,7 +2531,7 @@ function AppShell() {
         <Route path="/industries" element={<IndustriesPage />} />
         <Route path="/hire-staff" element={<HireStaffPage />} />
         <Route path="/careers" element={<CareersPage />} />
-        <Route path="/portal" element={<PortalPage />} />
+        <Route path="/admin/*" element={<AdminPortal />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<HomePage />} />
